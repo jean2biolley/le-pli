@@ -1,0 +1,12 @@
+node_modules/
+.env
+auth_info_baileys/
+logs/
+scripts/
+data/*.ics
+data/chat_store.json
+data/chat_store.json.tmp
+data/state.json
+data/voice_cache/
+.DS_Store
+Thumbs.db

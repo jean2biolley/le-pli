@@ -1,0 +1,38 @@
+{
+  "name": "whatsappi",
+  "version": "1.0.0",
+  "description": "Local-first WhatsApp AI Morning Briefing & Evening Catch-Up Assistant (travel-aware weather, Google Calendar, markets, birthdays, voice-note triage & self-reminders).",
+  "type": "module",
+  "main": "src/engine.js",
+  "license": "MIT",
+  "scripts": {
+    "setup": "node setup.js",
+    "unschedule": "node uninstall-schedule.js",
+    "pair": "node index.js --pair-only",
+    "start": "node index.js --mode=morning",
+    "evening": "node index.js --mode=evening",
+    "dry-run": "node index.js --mode=morning --dry-run",
+    "dry-evening": "node index.js --mode=evening --dry-run --force"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "gemini",
+    "personal-assistant",
+    "morning-briefing",
+    "local-first",
+    "productivity"
+  ],
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "dotenv": "^16.4.5",
+    "node-ical": "^0.20.1",
+    "pino": "^9.0.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
