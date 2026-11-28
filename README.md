@@ -1,6 +1,8 @@
-<img width="739" height="1600" alt="1" src="https://github.com/user-attachments/assets/82a6432e-26c2-4207-ac03-01db541b9f91" />
-
-
+<p align="center">
+  <img width="250" alt="1" src="https://github.com/user-attachments/assets/82a6432e-26c2-4207-ac03-01db541b9f91" />
+  <img width="250" alt="2" src="https://github.com/user-attachments/assets/4a2c57f8-63cb-4568-9231-f0d25727de15" />
+  <img width="250" alt="WhatsApp Image 2026-11-28 at 18 34 50" src="https://github.com/user-attachments/assets/d9923950-b47c-439f-b8df-a15e72091b88" />
+</p>
 
 # ☀️🌆 WhatsAppi — Local-First WhatsApp AI Briefing & Catch-Up
 
