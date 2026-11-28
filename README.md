@@ -1,3 +1,7 @@
+<img width="739" height="1600" alt="1" src="https://github.com/user-attachments/assets/82a6432e-26c2-4207-ac03-01db541b9f91" />
+
+
+
 # ☀️🌆 WhatsAppi — Local-First WhatsApp AI Briefing & Catch-Up
 
 > 💻 **Don't want to use the terminal?** A 1-click **Mac & Windows Menu-Bar App** (visual settings, live QR scanner, zero setup) is available — [**check it out here →**](#) *(replace `#` with your website URL)*
