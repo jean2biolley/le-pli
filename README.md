@@ -6,7 +6,7 @@
 
 # ☀️🌆 WhatsAppi — Local-First WhatsApp AI Briefing & Catch-Up
 
-> 💻 **Don't want to use the terminal?** A 1-click **Mac & Windows Menu-Bar App** (visual settings, live QR scanner, zero setup) is available — [**check it out here →**](#) *(replace `#` with your website URL)*
+> 💻 **Don't want to use the terminal?** A 1-click **Mac & Windows Menu-Bar App** (visual settings, live QR scanner, zero setup) is available — [**check it out here →**](https://my-e-portfolio-lkvhhzmnl-jeandebiolleyphotos-1677s-projects.vercel.app/whatsapp#download) 
 
 A 100% local Node.js assistant (powered by [Baileys](https://github.com/WhiskeySockets/Baileys) + [Gemini](https://ai.google.dev/)) that runs quietly on your own laptop twice a day and sends a personal briefing **strictly to your own WhatsApp ("Message Yourself")**:
 
