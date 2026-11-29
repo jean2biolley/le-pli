@@ -1,7 +1,7 @@
 /**
- * WhatsApp Personal Briefing & Catch-Up Engine (Baileys v7 + Gemini)
- * ------------------------------------------------------------------
- * Shared local-first engine used by both the CLI and desktop wrappers.
+ * Le Pli — Personal AI Morning Dispatch & Evening Catch-Up Engine (Baileys v7 + Gemini)
+ * -------------------------------------------------------------------------------------
+ * Shared local-first engine.
  *
  * Safety invariants strictly enforced here:
  *   1. The ONLY call to sock.sendMessage() targets your own JID (sock.user.id).
@@ -12,9 +12,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import makeWASocket, {
+  Browsers,
   DEFAULT_CONNECTION_CONFIG,
   DisconnectReason,
   downloadMediaMessage,
+  fetchLatestWaWebVersion,
   getContentType,
   isLidUser,
   isPnUser,
@@ -171,7 +173,7 @@ export async function detectAutoLocation() {
   for (const p of providers) {
     try {
       const res = await fetch(p.url, {
-        headers: { 'User-Agent': 'whatsappi/1.0' },
+        headers: { 'User-Agent': 'le-pli/1.0' },
         signal: AbortSignal.timeout(5_000),
       });
       if (!res.ok) continue;
@@ -1482,6 +1484,14 @@ export async function runBriefingSession(config) {
     return { sent: !config.dryRun, text: catchUp };
   }
 
+  let waVersion = DEFAULT_CONNECTION_CONFIG.version;
+  if (typeof fetchLatestWaWebVersion === 'function') {
+    try {
+      const live = await withTimeout(fetchLatestWaWebVersion(), 5_000, 'fetchLatestWaWebVersion');
+      if (Array.isArray(live?.version) && live.version.length === 3) waVersion = live.version;
+    } catch { /* fallback */ }
+  }
+
   loadStore();
   log(`Starting WhatsApp (Baileys) — mode: ${config.pairOnly ? 'pair' : config.mode}…`);
 
@@ -1598,12 +1608,13 @@ export async function runBriefingSession(config) {
     async function startSock() {
       const authState = await useMultiFileAuthState(config.authDir);
       const { state, saveCreds } = authState;
-      log(`Using Baileys WhatsApp Web version ${DEFAULT_CONNECTION_CONFIG.version.join('.')}`);
+      log(`Using WhatsApp Web version ${waVersion.join('.')}`);
 
       const sock = makeWASocket({
+        version: waVersion,
         auth: state,
         logger: pino({ level: config.baileysLogLevel }),
-        browser: ['Ubuntu', 'Chrome', '20.0.04'],
+        browser: Browsers.ubuntu('Chrome'),
         markOnlineOnConnect: false,
         syncFullHistory: true,
         generateHighQualityLinkPreview: false,

@@ -204,9 +204,9 @@ WScript.Quit code
     }
   };
 
-  registerOne('WhatsAppi Morning Briefing', morningVbs, morningTime);
-  registerOne('WhatsAppi Evening Briefing', eveningVbs, eveningTime);
-  console.log(`✅ Registered Windows Scheduled Tasks ("WhatsAppi Morning Briefing" @ ${morningTime}, "WhatsAppi Evening Briefing" @ ${eveningTime}).`);
+  registerOne('Le Pli Morning Dispatch', morningVbs, morningTime);
+  registerOne('Le Pli Evening Catch-Up', eveningVbs, eveningTime);
+  console.log(`✅ Registered Windows Scheduled Tasks ("Le Pli Morning Dispatch" @ ${morningTime}, "Le Pli Evening Catch-Up" @ ${eveningTime}).`);
 }
 
 function installMacSchedule(morningTime, eveningTime) {
@@ -259,9 +259,9 @@ echo "===== [${mode.toUpperCase()}] $(date) =====" >> "logs/${logFile}"
     execFileSync('launchctl', ['load', plistPath]);
   };
 
-  writePlist('com.whatsappi.morning', morningSh, morningTime);
-  writePlist('com.whatsappi.evening', eveningSh, eveningTime);
-  console.log(`✅ Loaded macOS LaunchAgents (com.whatsappi.morning @ ${morningTime}, com.whatsappi.evening @ ${eveningTime}).`);
+  writePlist('com.lepli.morning', morningSh, morningTime);
+  writePlist('com.lepli.evening', eveningSh, eveningTime);
+  console.log(`✅ Loaded macOS LaunchAgents (com.lepli.morning @ ${morningTime}, com.lepli.evening @ ${eveningTime}).`);
 }
 
 function installLinuxSchedule(morningTime, eveningTime) {
@@ -287,10 +287,10 @@ echo "===== [${mode.toUpperCase()}] $(date) =====" >> "logs/${logFile}"
   const cur = spawnSync('crontab', ['-l'], { encoding: 'utf8' });
   const existingLines = (cur.status === 0 ? cur.stdout : '')
     .split('\n')
-    .filter((l) => l.trim() && !l.includes('# whatsappi-'));
+    .filter((l) => l.trim() && !l.includes('# le-pli-') && !l.includes('# whatsappi-'));
 
-  existingLines.push(`${mm} ${mh} * * * "${morningSh}" # whatsappi-morning`);
-  existingLines.push(`${em} ${eh} * * * "${eveningSh}" # whatsappi-evening`);
+  existingLines.push(`${mm} ${mh} * * * "${morningSh}" # le-pli-morning`);
+  existingLines.push(`${em} ${eh} * * * "${eveningSh}" # le-pli-evening`);
 
   const proc = spawnSync('crontab', ['-'], { input: `${existingLines.join('\n')}\n`, encoding: 'utf8' });
   if (proc.status !== 0) throw new Error(proc.stderr || 'crontab failed');
@@ -299,7 +299,7 @@ echo "===== [${mode.toUpperCase()}] $(date) =====" >> "logs/${logFile}"
 
 // ───────────────────────── Main Wizard Flow ─────────────────────────
 async function main() {
-  console.log('\n☀️🌆 Welcome to WhatsAppi Setup!\n────────────────────────────────────────────────────────');
+  console.log('\n☀️🌆 Welcome to Le Pli Setup!\n────────────────────────────────────────────────────────');
   console.log('100% local-first: your WhatsApp session, chats, and voice notes stay on your machine.\n');
 
   // 1. Gemini API Key

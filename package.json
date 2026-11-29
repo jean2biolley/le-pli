@@ -1,7 +1,7 @@
 {
-  "name": "whatsappi",
+  "name": "le-pli",
   "version": "1.0.0",
-  "description": "Local-first WhatsApp AI Morning Briefing & Evening Catch-Up Assistant (travel-aware weather, Google Calendar, markets, birthdays, voice-note triage & self-reminders).",
+  "description": "Le Pli — Local-first AI Morning Dispatch & Evening Catch-Up for WhatsApp (travel-aware weather, Google Calendar, markets, birthdays, voice-note triage & self-reminders).",
   "type": "module",
   "main": "src/engine.js",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "node": ">=20"
   },
   "keywords": [
-    "whatsapp",
+    "le-pli",
     "baileys",
     "gemini",
     "personal-assistant",

@@ -11,22 +11,22 @@ const argv = process.argv.slice(2);
 
 if (argv.includes('--help') || argv.includes('-h')) {
   console.log(`
-WhatsAppi — Local-First WhatsApp AI Briefing & Catch-Up
+Le Pli — Local-First AI Morning Dispatch & Evening Catch-Up
 
 Usage:
   npm run setup          Interactive 2-minute setup & daily scheduler wizard
-  npm start              Send Morning Briefing now (--mode=morning)
+  npm start              Send Morning Dispatch now (--mode=morning)
   npm run evening        Run Evening Catch-Up now (--mode=evening)
-  npm run dry-run        Preview Morning Briefing in console (nothing sent)
+  npm run dry-run        Preview Morning Dispatch in console (nothing sent)
   npm run dry-evening    Preview Evening Catch-Up in console (nothing sent)
-  npm run pair           Link WhatsApp via QR code without sending a briefing
+  npm run pair           Link WhatsApp via QR code without sending a dispatch
   npm run unschedule     Remove automatic daily scheduled tasks
 
 Flags:
-  --mode=morning|evening Select briefing mode (default: morning)
+  --mode=morning|evening Select dispatch mode (default: morning)
   --dry-run              Print output in terminal without sending to WhatsApp
   --force                Bypass morning-hours skip guard for evening mode
-  --pair-only            Link WhatsApp device and sync initial cache, then exit
+  --pair-only            Link companion device and sync initial cache, then exit
 `);
   process.exit(0);
 }
