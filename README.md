@@ -6,7 +6,7 @@
 
 # ☀️🌆 Le Pli — Private Local-First Morning Dispatch & Evening Catch-Up
 
-> 💻 **Prefer a 1-click Mac & Windows Menu-Bar App (no terminal)?** Meet **Le Pli Desktop** — featuring **🎩 Archie** (British butler), **⚡ Emma** (direct & motivational), and **📋 Arthur** (keep it simple) personas, 5 languages, visual settings, and an on-screen QR scanner — [**download the free trial →**](#) *(replace `#` with your website URL)*
+> 💻 **Prefer a 1-click Mac & Windows Menu-Bar App (no terminal)?** Meet **Le Pli Desktop** — featuring **🎩 Archie** (British butler), **⚡ Emma** (direct & motivational), and **📋 Arthur** (keep it simple) personas, 5 languages, visual settings, and an on-screen QR scanner — [**download the free trial →**](https://jeandebiolley.vercel.app/whatsapp#download) 
 
 **Le Pli** (*French for “the private dispatch” / “prendre le pli”*) is a 100% local Node.js assistant powered by [Baileys](https://github.com/WhiskeySockets/Baileys) + [Gemini](https://ai.google.dev/) that runs quietly on your own laptop twice a day and sends your personal briefing **strictly to your own WhatsApp ("Message Yourself")**:
 
