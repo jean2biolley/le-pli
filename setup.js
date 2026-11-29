@@ -74,10 +74,22 @@ echo ===== [${mode.toUpperCase()}] %DATE% %TIME% ===== >> "logs\\${logFile}"
 exit /b %ERRORLEVEL%
 `;
 
-  const makePs1 = (batName, logFile) => `$dir = "${__dirname.replace(/"/g, '`"')}"
+  const makePs1 = (mode, batName, logFile, startHour) => {
+    const windowCheck = mode === 'morning'
+      ? `if ($now.Hour -lt ${startHour} -or $now.Hour -ge 15) { exit 0 }\n` +
+        `if (Test-Path $statePath) { try { $st = Get-Content $statePath -Raw | ConvertFrom-Json; if ([long]($st.lastMorningRunTs) -ge [DateTimeOffset]::new($now.Date).ToUnixTimeSeconds()) { exit 0 } } catch {} }`
+      : `if ($now.Hour -lt ${startHour}) { exit 0 }\n` +
+        `if (Test-Path $statePath) { try { $st = Get-Content $statePath -Raw | ConvertFrom-Json; if ([long]($st.lastEveningRunTs) -ge [DateTimeOffset]::new($now.Date.AddHours(${Math.max(0, startHour - 1)})).ToUnixTimeSeconds()) { exit 0 } } catch {} }`;
+
+    return `$dir = "${__dirname.replace(/"/g, '`"')}"
 $bat = Join-Path $dir "scripts\\${batName}"
+$statePath = Join-Path $dir "data\\state.json"
 $logDir = Join-Path $dir "logs"
 $log = Join-Path $logDir "${logFile}"
+
+$now = Get-Date
+${windowCheck}
+
 if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
 
 Add-Type -Namespace Win32 -Name Power -MemberDefinition @'
@@ -92,7 +104,7 @@ function Wait-NetworkReady([int]$TimeoutSec = 45) {
       $null = [System.Net.Dns]::GetHostAddresses('web.whatsapp.com')
       return $true
     } catch {
-      Start-Sleep -Seconds 3
+      Start-Sleep -Seconds 2
     }
   }
   return $false
@@ -116,6 +128,7 @@ try {
 }
 exit $exitCode
 `;
+  };
 
   const makeVbs = (ps1Path) => `Dim sh, code
 Set sh = CreateObject("WScript.Shell")
@@ -123,33 +136,71 @@ code = sh.Run("powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass
 WScript.Quit code
 `;
 
+  const mHour = Number(morningTime.split(':')[0]) || 7;
+  const eHour = Number(eveningTime.split(':')[0]) || 18;
+
   fs.writeFileSync(path.join(scriptsDir, 'run_morning.bat'), makeBat('morning', 'morning.log'), 'utf8');
   fs.writeFileSync(path.join(scriptsDir, 'run_evening.bat'), makeBat('evening', 'evening.log'), 'utf8');
   const morningPs1 = path.join(scriptsDir, 'run_morning.ps1');
   const eveningPs1 = path.join(scriptsDir, 'run_evening.ps1');
   const morningVbs = path.join(scriptsDir, 'run_morning.vbs');
   const eveningVbs = path.join(scriptsDir, 'run_evening.vbs');
-  fs.writeFileSync(morningPs1, makePs1('run_morning.bat', 'morning.log'), 'utf8');
-  fs.writeFileSync(eveningPs1, makePs1('run_evening.bat', 'evening.log'), 'utf8');
+  fs.writeFileSync(morningPs1, makePs1('morning', 'run_morning.bat', 'morning.log', mHour), 'utf8');
+  fs.writeFileSync(eveningPs1, makePs1('evening', 'run_evening.bat', 'evening.log', eHour), 'utf8');
   fs.writeFileSync(morningVbs, makeVbs(morningPs1), 'utf8');
   fs.writeFileSync(eveningVbs, makeVbs(eveningPs1), 'utf8');
 
   const registerOne = (taskName, vbsPath, timeStr) => {
-    const psScript = `
-$action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument '//B //NoLogo "${vbsPath}"'
-$trigger = New-ScheduledTaskTrigger -Daily -At '${timeStr}'
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -WakeToRun -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
-Register-ScheduledTask -TaskName '${taskName}' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
-`;
-    const res = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript], {
-      encoding: 'utf8',
-    });
-    if (res.status !== 0) {
-      // Fallback to classic schtasks.exe
-      execFileSync('schtasks.exe', [
-        '/Create', '/F', '/SC', 'DAILY', '/ST', timeStr, '/TN', taskName,
-        '/TR', `wscript.exe //B //NoLogo "${vbsPath}"`,
-      ], { stdio: 'ignore' });
+    const escapedVbs = vbsPath.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const xmlPath = path.join(scriptsDir, `${taskName.replace(/\s+/g, '_')}.xml`);
+    const xml = `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers>
+    <CalendarTrigger>
+      <StartBoundary>2026-01-01T${timeStr}:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
+    </CalendarTrigger>
+    <EventTrigger>
+      <Enabled>true</Enabled>
+      <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="System"&gt;&lt;Select Path="System"&gt;*[System[(Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1) or (Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=107 or EventID=507))]]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
+      <Delay>PT3S</Delay>
+    </EventTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings><StopOnIdleEnd>false</StopOnIdleEnd><RestartOnIdle>false</RestartOnIdle></IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>true</WakeToRun>
+    <ExecutionTimeLimit>PT30M</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>wscript.exe</Command>
+      <Arguments>//B //NoLogo "${escapedVbs}"</Arguments>
+    </Exec>
+  </Actions>
+</Task>`;
+    fs.writeFileSync(xmlPath, xml, 'utf16le');
+    try {
+      execFileSync('schtasks.exe', ['/Create', '/F', '/TN', taskName, '/XML', xmlPath], { stdio: 'ignore' });
+    } finally {
+      try { fs.unlinkSync(xmlPath); } catch {}
     }
   };
 
