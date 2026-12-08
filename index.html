@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0; url=https://jeandebiolley.vercel.app/le-pli" />
+    <title>Le Pli</title>
+  </head>
+  <body>
+    <script>
+      if (window.location.hash && /^#lepli-/i.test(window.location.hash)) {
+        window.location.replace('./notify/' + window.location.hash);
+      } else {
+        window.location.replace('https://jeandebiolley.vercel.app/le-pli');
+      }
+    </script>
+  </body>
+</html>

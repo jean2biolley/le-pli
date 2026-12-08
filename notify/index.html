@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Le Pli — Connect Phone Notifications</title>
+    <style>
+      :root {
+        --bg: #faf8f5;
+        --surface: #ffffff;
+        --surface-subtle: #f3efe9;
+        --border: #e5dfd5;
+        --border-strong: #c9beae;
+        --text: #181512;
+        --text-muted: #6e655b;
+        --accent: #3e2a19;
+        --accent-fg: #faf8f5;
+        --ok-bg: #1e5a36;
+        --ok-fg: #ffffff;
+        --font-serif: Georgia, 'Playfair Display', 'Times New Roman', serif;
+        --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141210;
+          --surface: #1d1a17;
+          --surface-subtle: #26221e;
+          --border: #302b25;
+          --border-strong: #4a4137;
+          --text: #f5f1eb;
+          --text-muted: #a3988c;
+          --accent: #d4b895;
+          --accent-fg: #18130e;
+          --ok-bg: #358454;
+          --ok-fg: #ffffff;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px 32px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .brand-monogram {
+        font-family: var(--font-serif);
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-divider {
+        color: var(--border-strong);
+      }
+
+      .brand-title {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: 18px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px 20px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05);
+      }
+
+      .eyebrow {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      h1 {
+        font-family: var(--font-serif);
+        font-size: 23px;
+        font-weight: 600;
+        line-height: 1.25;
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--text-muted);
+        margin-bottom: 18px;
+      }
+
+      .code-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-strong);
+        border-radius: 9px;
+        padding: 11px 13px;
+        margin-bottom: 14px;
+      }
+
+      .code-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-all;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-family: var(--font-sans);
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: transform 0.08s ease, background 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .btn:active {
+        transform: scale(0.985);
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+      }
+
+      .btn-primary.copied {
+        background: var(--ok-bg);
+        color: var(--ok-fg);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border-color: var(--border-strong);
+        color: var(--text);
+        font-size: 13.5px;
+        padding: 11px 14px;
+        margin-top: 10px;
+      }
+
+      .steps-box {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .steps-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+      }
+
+      ol {
+        padding-left: 20px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--text);
+      }
+
+      ol li + li {
+        margin-top: 8px;
+      }
+
+      .privacy-foot {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--text-muted);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <span class="brand-monogram">JdB.</span>
+        <span class="brand-divider">/</span>
+        <span class="brand-title">Le Pli</span>
+      </div>
+
+      <div class="card">
+        <div id="eyebrow" class="eyebrow">INSTANT LOCKSCREEN PING</div>
+        <h1 id="heading">Connect Your Phone</h1>
+        <p id="subtitle" class="subtitle">
+          Receive a silent-free lockscreen ping the exact second your Le Pli dispatch lands on WhatsApp.
+        </p>
+
+        <div id="validBox">
+          <div class="code-pill">
+            <span id="lblChannelPrefix" class="code-label">Channel</span>
+            <code id="topicCode">lepli-…</code>
+          </div>
+
+          <!-- Android Primary CTA: Direct ntfy:// Deep Link -->
+          <div id="androidActions" class="hidden">
+            <a id="btnOpenAndroid" href="#" class="btn btn-primary">Subscribe in ntfy App →</a>
+            <button id="btnCopyAndroid" type="button" class="btn btn-outline">Copy Channel Code</button>
+            <a
+              id="btnStoreAndroid"
+              href="https://play.google.com/store/apps/details?id=io.heckel.ntfy"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+            >
+              Get Free ntfy App on Google Play ↗
+            </a>
+          </div>
+
+          <!-- iOS / Default Primary CTA: 1-Tap Copy + Quick Paste in ntfy -->
+          <div id="iosActions">
+            <button id="btnCopyIos" type="button" class="btn btn-primary">Copy Channel Code</button>
+
+            <div class="steps-box">
+              <div id="stepsTitle" class="steps-title">Finish in 5 seconds on iPhone</div>
+              <ol id="iosStepsList">
+                <li>Tap <strong>Copy Channel Code</strong> above.</li>
+                <li>
+                  Open the free <strong>ntfy</strong> app → tap <strong>+</strong> (top right) → <strong>Paste</strong> in
+                  <em>Topic name</em> → <strong>Subscribe</strong>.
+                </li>
+                <li>Back on your computer, click <strong>Send Test Notification</strong> to verify!</li>
+              </ol>
+            </div>
+
+            <a
+              id="btnStoreIos"
+              href="https://apps.apple.com/app/ntfy/id1625396347"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+              style="margin-top: 16px"
+            >
+              Don’t have ntfy yet? App Store (Free) ↗
+            </a>
+          </div>
+        </div>
+
+        <div id="invalidBox" class="hidden">
+          <p id="invalidMsg" class="subtitle" style="margin-bottom: 0">
+            No channel code detected in this link. Scan the fresh QR code inside Le Pli Desktop (Briefing &amp; Persona →
+            Phone Notification on Delivery).
+          </p>
+        </div>
+      </div>
+
+      <p id="privacyNote" class="privacy-foot">
+        100% private: your channel code stays in your phone browser (#hash) and is never sent to this server.
+      </p>
+    </div>
+
+    <script>
+      (function () {
+        var rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+        var params = new URLSearchParams(window.location.search || '');
+        var candidate = rawHash.split('&')[0].replace(/^t=/, '') || (params.get('t') || '').trim();
+        var isValid = /^lepli-[a-f0-9]{12,32}$/i.test(candidate);
+        var topic = isValid ? candidate.toLowerCase() : '';
+
+        var ua = navigator.userAgent || '';
+        var isAndroid = /Android/i.test(ua);
+
+        var lang = ((navigator.language || 'en').slice(0, 2) || 'en').toLowerCase();
+        var COPY = {
+          fr: {
+            eyebrow: 'NOTIFICATION INSTANTANÉE',
+            heading: 'Connecter votre téléphone',
+            subtitle:
+              'Recevez une notification dès la seconde où votre briefing Le Pli arrive sur WhatsApp.',
+            channel: 'Canal',
+            copyBtn: '1. Copier le code du canal',
+            copiedBtn: '✓ Code copié ! Collez-le dans ntfy (+)',
+            openAndroid: 'S’abonner dans l’app ntfy →',
+            storeAndroid: 'Installer ntfy (Google Play, gratuit) ↗',
+            stepsTitle: 'Terminer en 5 secondes sur iPhone',
+            steps: [
+              'Appuyez sur <strong>1. Copier le code du canal</strong> ci-dessus.',
+              'Ouvrez l’app gratuite <strong>ntfy</strong> → appuyez sur <strong>+</strong> (en haut à droite) → <strong>Collez</strong> dans <em>Topic name</em> → <strong>Subscribe</strong>.',
+              'Sur votre ordinateur, cliquez sur <strong>Send Test Notification</strong> pour tester !',
+            ],
+            storeIos: 'Pas encore ntfy ? Télécharger sur l’App Store (Gratuit) ↗',
+            invalid:
+              'Aucun code détecté dans ce lien. Scannez le QR code affiché dans Le Pli Desktop (Briefing & Persona → Phone Notification).',
+            privacy:
+              '100 % privé : votre code reste localement dans votre navigateur (#hash) et n’est jamais transmis au serveur.',
+          },
+          es: {
+            eyebrow: 'AVISO INSTANTÁNEO EN TU MÓVIL',
+            heading: 'Conecta tu teléfono',
+            subtitle:
+              'Recibe una notificación en el segundo exacto en que tu resumen de Le Pli llegue a WhatsApp.',
+            channel: 'Canal',
+            copyBtn: '1. Copiar código del canal',
+            copiedBtn: '✓ ¡Código copiado! Pégalo en ntfy (+)',
+            openAndroid: 'Suscribirse en la app ntfy →',
+            storeAndroid: 'Instalar ntfy en Google Play (Gratis) ↗',
+            stepsTitle: 'Completa en 5 segundos en iPhone',
+            steps: [
+              'Toca <strong>1. Copiar código del canal</strong> arriba.',
+              'Abre la app gratuita <strong>ntfy</strong> → toca <strong>+</strong> → <strong>Pega</strong> el código en <em>Topic name</em> → <strong>Subscribe</strong>.',
+              'En tu ordenador, haz clic en <strong>Send Test Notification</strong> para probar.',
+            ],
+            storeIos: '¿Aún no tienes ntfy? App Store (Gratis) ↗',
+            invalid:
+              'No se detectó ningún código en este enlace. Escanea el código QR desde Le Pli Desktop.',
+            privacy:
+              '100 % privado: tu código permanece en tu navegador (#hash) y nunca se envía al servidor.',
+          },
+          pt: {
+            eyebrow: 'NOTIFICAÇÃO INSTANTÂNEA',
+            heading: 'Ligar o seu telemóvel',
+            subtitle:
+              'Receba um alerta no ecrã bloqueado no segundo exato em que o seu resumo Le Pli chegar ao WhatsApp.',
+            channel: 'Canal',
+            copyBtn: '1. Copiar código do canal',
+            copiedBtn: '✓ Código copiado! Cole na app ntfy (+)',
+            openAndroid: 'Subscrever na app ntfy →',
+            storeAndroid: 'Instalar ntfy no Google Play (Grátis) ↗',
+            stepsTitle: 'Concluir em 5 segundos no iPhone',
+            steps: [
+              'Toque em <strong>1. Copiar código do canal</strong> acima.',
+              'Abra a app gratuita <strong>ntfy</strong> → toque em <strong>+</strong> → <strong>Cole</strong> em <em>Topic name</em> → <strong>Subscribe</strong>.',
+              'No computador, clique em <strong>Send Test Notification</strong> para testar!',
+            ],
+            storeIos: 'Ainda não tem a ntfy? App Store (Grátis) ↗',
+            invalid:
+              'Nenhum código detetado neste link. Leia o código QR no Le Pli Desktop.',
+            privacy:
+              '100% privado: o código fica apenas no seu navegador (#hash) e nunca é enviado ao servidor.',
+          },
+          de: {
+            eyebrow: 'SOFORTIGE SPERRBILDSCHIRM-MELDUNG',
+            heading: 'Telefon verbinden',
+            subtitle:
+              'Erhalte genau in der Sekunde eine Mitteilung, in der dein Le Pli Briefing in WhatsApp landet.',
+            channel: 'Kanal',
+            copyBtn: '1. Kanal-Code kopieren',
+            copiedBtn: '✓ Kopiert! Jetzt in ntfy (+) einfügen',
+            openAndroid: 'In der ntfy-App abonnieren →',
+            storeAndroid: 'ntfy kostenlos bei Google Play laden ↗',
+            stepsTitle: 'In 5 Sekunden auf dem iPhone fertig',
+            steps: [
+              'Tippe oben auf <strong>1. Kanal-Code kopieren</strong>.',
+              'Öffne die kostenlose <strong>ntfy</strong>-App → tippe oben rechts auf <strong>+</strong> → <strong>Einfügen</strong> bei <em>Topic name</em> → <strong>Subscribe</strong>.',
+              'Klicke am Computer auf <strong>Send Test Notification</strong> zum Testen!',
+            ],
+            storeIos: 'Noch kein ntfy? Kostenlos im App Store laden ↗',
+            invalid:
+              'Kein Kanal-Code erkannt. Bitte scanne den QR-Code direkt in Le Pli Desktop.',
+            privacy:
+              '100 % privat: Dein Code bleibt lokal im Browser (#hash) und wird nie an den Server gesendet.',
+          },
+          en: {
+            eyebrow: 'INSTANT LOCKSCREEN PING',
+            heading: 'Connect Your Phone',
+            subtitle:
+              'Get a lockscreen notification the exact second your Le Pli dispatch lands on WhatsApp.',
+            channel: 'Channel',
+            copyBtn: '1. Copy Channel Code',
+            copiedBtn: '✓ Code Copied! Now paste in ntfy (+)',
+            openAndroid: 'Subscribe in ntfy App →',
+            storeAndroid: 'Get Free ntfy App on Google Play ↗',
+            stepsTitle: 'Finish in 5 seconds on iPhone',
+            steps: [
+              'Tap <strong>1. Copy Channel Code</strong> above.',
+              'Open the free <strong>ntfy</strong> app → tap <strong>+</strong> (top right) → <strong>Paste</strong> in <em>Topic name</em> → <strong>Subscribe</strong>.',
+              'Back on your computer, click <strong>Send Test Notification</strong> to test!',
+            ],
+            storeIos: 'Don’t have ntfy yet? App Store (Free) ↗',
+            invalid:
+              'No channel code detected in this link. Please scan the QR code inside Le Pli Desktop (Briefing & Persona → Phone Notification on Delivery).',
+            privacy:
+              '100% private: your channel code stays in your phone browser (#hash) and is never sent to this server.',
+          },
+        };
+
+        var t = COPY[lang] || COPY.en;
+        document.getElementById('eyebrow').textContent = t.eyebrow;
+        document.getElementById('heading').textContent = t.heading;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('lblChannelPrefix').textContent = t.channel;
+        document.getElementById('btnCopyIos').textContent = t.copyBtn;
+        document.getElementById('btnCopyAndroid').textContent = t.copyBtn.replace(/^1\.\s*/, '');
+        document.getElementById('btnOpenAndroid').textContent = t.openAndroid;
+        document.getElementById('btnStoreAndroid').textContent = t.storeAndroid;
+        document.getElementById('stepsTitle').textContent = t.stepsTitle;
+        document.getElementById('btnStoreIos').textContent = t.storeIos;
+        document.getElementById('invalidMsg').textContent = t.invalid;
+        document.getElementById('privacyNote').textContent = t.privacy;
+
+        var stepsEl = document.getElementById('iosStepsList');
+        stepsEl.innerHTML = '';
+        for (var i = 0; i < t.steps.length; i++) {
+          var li = document.createElement('li');
+          li.innerHTML = t.steps[i];
+          stepsEl.appendChild(li);
+        }
+
+        if (!topic) {
+          document.getElementById('validBox').classList.add('hidden');
+          document.getElementById('invalidBox').classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('topicCode').textContent = topic;
+        var deepLink = 'ntfy://ntfy.sh/' + topic;
+
+        function copyTopic(btn) {
+          function markCopied() {
+            btn.textContent = t.copiedBtn;
+            btn.classList.add('copied');
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(topic).then(markCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+          function fallbackCopy() {
+            var ta = document.createElement('textarea');
+            ta.value = topic;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, topic.length);
+            try {
+              document.execCommand('copy');
+              markCopied();
+            } catch (e) {}
+            document.body.removeChild(ta);
+          }
+        }
+
+        document.getElementById('btnCopyIos').addEventListener('click', function () {
+          copyTopic(this);
+        });
+        document.getElementById('btnCopyAndroid').addEventListener('click', function () {
+          copyTopic(this);
+        });
+
+        if (isAndroid) {
+          document.getElementById('iosActions').classList.add('hidden');
+          document.getElementById('androidActions').classList.remove('hidden');
+          document.getElementById('btnOpenAndroid').setAttribute('href', deepLink);
+          setTimeout(function () {
+            window.location.href = deepLink;
+          }, 180);
+        }
+      })();
+    </script>
+  </body>
+</html>
